@@ -1,1 +1,231 @@
-
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e1e1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Meu diário">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Meu diário</title>
+<link id="manifest" rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon.svg">
+<style>
+:root{--paper:#fdfbf7;--ink:#302d2a;--line:#e8e1d8;--accent:#c77d83;--panel:#fffefa;--muted:#77716b;--shadow:0 8px 28px #47382b18}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+body.dark{--paper:#1e1e1e;--ink:#eeeae4;--line:#383838;--accent:#d58d98;--panel:#282828;--muted:#aaa39b;--shadow:0 8px 28px #0005}
+button,input,textarea{font:inherit}button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:12px;cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:white;border-color:var(--accent)}button.danger{color:#bd5555}button:disabled{opacity:.5;cursor:not-allowed}
+.wrap{max-width:900px;margin:auto;padding:20px 16px 50px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.brand{display:flex;align-items:center;gap:8px}.brand h1{font-family:Georgia,serif;font-size:clamp(25px,5vw,36px);font-weight:500;margin:0}.iconbtn{border:0;background:transparent;padding:5px;font-size:19px}.toolbar,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.toolbar{justify-content:space-between;margin:12px 0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.lock{max-width:440px;margin:8vh auto}.lock p{color:var(--muted)}input[type=password],input[type=text],input[type=date],textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:12px;outline:none}input:focus,textarea:focus{border-color:var(--accent)}.lock input{margin:8px 0 12px}.password-row{display:flex;gap:7px;align-items:center}.password-row input{flex:1;min-width:0}.eye-btn{white-space:nowrap;padding:10px 12px}.datebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.datebar input{width:auto;flex:1;min-width:145px}.moods{display:flex;gap:10px;margin:12px 0}.mood{font-size:27px;padding:7px 10px;border-radius:12px}.mood.selected{background:#c77d8324;border:2px solid var(--accent)}.editor{position:relative;margin-top:12px}.editor textarea{min-height:52vh;resize:vertical;border-radius:4px;padding:22px 22px 22px 42px;line-height:2;background-color:var(--panel);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(2em - 1px),var(--line) calc(2em - 1px),var(--line) 2em);background-attachment:local;border:0;box-shadow:inset 1px 0 var(--accent);font-family:Georgia,serif;font-size:18px}.dark .editor textarea{background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(2em - 1px),#393939 calc(2em - 1px),#393939 2em);box-shadow:inset 1px 0 #81545a}.hint{font-size:12px;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.status{font-size:12px;color:var(--muted);margin-left:auto}.hidden{display:none!important}
+.overlay{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}.modal{width:min(560px,100%);max-height:88vh;overflow:auto;background:var(--panel);color:var(--ink);border-radius:18px;padding:20px;box-shadow:var(--shadow)}.modal h2{font-family:Georgia,serif;font-weight:500;margin:0 0 12px}.modal input,.modal textarea{margin:6px 0 12px}.modalfoot{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px}.entry{padding:12px 0;border-bottom:1px solid var(--line);white-space:pre-wrap}.entry small{color:var(--muted)}.notice{padding:10px 12px;border-radius:12px;background:#c77d8318;color:var(--muted);font-size:13px;margin:12px 0}
+.section-tabs{display:flex;gap:7px;overflow-x:auto;padding:3px 1px 10px;margin-top:14px;scrollbar-width:thin}.section-tabs button{white-space:nowrap;flex:0 0 auto}.section-tabs button.active{background:var(--accent);border-color:var(--accent);color:#fff}.section-heading{font-family:Georgia,serif;font-size:22px;font-weight:500;margin:2px 0 4px}.section-description{color:var(--muted);font-size:13px;margin:0 0 8px}
+@media(max-width:520px){.wrap{padding:14px 12px 35px}.toolbar{align-items:stretch}.toolbar button{flex:1}.editor textarea{min-height:48vh}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<div id="app" class="wrap">
+  <header class="top">
+    <div class="brand"><h1 id="title">Meu diário</h1><button class="iconbtn" id="rename" title="Renomear diário">✏️</button></div>
+    <div class="row"><button id="theme">🌓 Tema</button><button id="settings" class="hidden">⚙️ Config</button><button id="logout" class="hidden">🔒 Sair</button></div>
+  </header>
+  <section id="lock" class="panel lock">
+    <h2 id="lockHeading">Seu espaço, suas memórias.</h2>
+    <p id="lockMessage">Crie uma senha mestra para proteger seu diário. Ela não pode ser recuperada.</p>
+    <label for="master">Senha mestra</label><div class="password-row"><input id="master" type="password" autocomplete="current-password" placeholder="Digite sua senha"><button type="button" class="eye-btn" data-toggle="master" aria-label="Mostrar senha">👁️</button></div>
+    <button id="unlock" class="primary" style="width:100%">Abrir meu diário</button>
+    <button id="forgot" class="danger" style="width:100%;margin-top:10px">🗑️ Esqueci a senha (Resetar)</button>
+    <p class="hint">O cofre fica neste navegador e neste dispositivo. Faça backups regularmente. Para instalar como PWA, publique em HTTPS.</p>
+  </section>
+  <main id="diary" class="hidden">
+    <div class="toolbar">
+      <div class="datebar"><button id="prev" aria-label="Dia anterior">◀</button><input id="date" type="date"><button id="next" aria-label="Próximo dia">▶</button><button id="today">Hoje</button></div>
+      <button id="anniversary">🕰️ Neste dia (Anos anteriores)</button>
+      <button id="copyAI">📋 Copiar para IA</button>
+      <button id="pasteText">📥 Colar Texto</button>
+    </div>
+    <div class="section-tabs" role="tablist" aria-label="Seções do diário">
+      <button type="button" class="active" data-section="general" role="tab" aria-selected="true">📔 Geral</button>
+      <button type="button" data-section="morning" role="tab" aria-selected="false">🌅 Manhã</button>
+      <button type="button" data-section="afternoon" role="tab" aria-selected="false">☀️ Tarde</button>
+      <button type="button" data-section="night" role="tab" aria-selected="false">🌙 Noite</button>
+      <button type="button" data-section="study" role="tab" aria-selected="false">📚 Estudos</button>
+      <button type="button" data-section="curiosities" role="tab" aria-selected="false">💡 Curiosidades</button>
+    </div>
+    <section class="panel">
+      <div><h2 class="section-heading" id="sectionTitle">Meu dia</h2><p class="section-description" id="sectionDescription">Registre livremente seus pensamentos e lembranças.</p></div>
+      <div id="moodBlock"><strong>Como foi seu dia?</strong><div class="moods" id="moods" aria-label="Selecione seu humor">
+        <button class="mood" data-mood="😄" aria-label="Muito feliz">😄</button><button class="mood" data-mood="🙂" aria-label="Bem">🙂</button><button class="mood" data-mood="😐" aria-label="Neutro">😐</button><button class="mood" data-mood="😔" aria-label="Triste">😔</button><button class="mood" data-mood="😡" aria-label="Irritado">😡</button>
+      </div></div>
+      <div class="editor"><textarea id="entry" lang="pt-BR" spellcheck="true" placeholder="Escreva aqui suas lembranças, pensamentos e sonhos..."></textarea></div>
+      <div class="actions"><span class="status" id="charCount">0 caracteres</span><span class="status" id="saveStatus">Cofre bloqueado</span></div>
+    </section>
+    <div class="toolbar"><button id="export">📥 Exportar Backup</button><button id="emailBackup">✉️ Por e-mail</button><button id="import">📤 Importar</button><input id="importFile" type="file" accept=".json,application/json" class="hidden"></div>
+  </main>
+</div>
+<div id="overlay" class="overlay hidden"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><h2 id="modalTitle"></h2><div id="modalBody"></div><div class="modalfoot" id="modalFoot"></div></div></div>
+<script>
+'use strict';
+// Meu diário — arquivo único. O conteúdo inteiro do cofre é cifrado antes de ser persistido.
+const $=id=>document.getElementById(id), STORE='comoMeuDiario.v1', THEMESTORE='comoMeuDiario.theme', TITLESTORE='comoMeuDiario.title';
+let vault=null, masterKey=null, currentDate='', currentMood='', currentSection='general', saveTimer=null, fallbackStore={};
+// Chave derivada mantida somente em RAM enquanto o cofre está desbloqueado.
+// O salt permanece estável durante a sessão; cada gravação usa um IV/nonce novo.
+let cachedCrypto=null;
+const enc=new TextEncoder(), dec=new TextDecoder();
+function randomBytes(n){if(!globalThis.crypto?.getRandomValues)throw Error('Este navegador não oferece gerador criptográfico seguro. Abra o diário em um navegador atualizado.');const a=new Uint8Array(n);crypto.getRandomValues(a);return a}
+function hex(a){return [...a].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function unhex(s){return new Uint8Array((s.match(/.{1,2}/g)||[]).map(x=>parseInt(x,16)))}
+function b64(a){let s='';a.forEach(x=>s+=String.fromCharCode(x));return btoa(s)}
+function unb64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+function concat(...xs){let n=xs.reduce((a,b)=>a+b.length,0),o=new Uint8Array(n),p=0;xs.forEach(x=>{o.set(x,p);p+=x.length});return o}
+// SHA-256 puro JavaScript (fallback para ambientes sem Web Crypto).
+function sha256(msg){
+ const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+ let m=Array.from(msg),bit=m.length*8;m.push(128);while(m.length%64!==56)m.push(0);for(let i=7;i>=0;i--)m.push(Math.floor(bit/2**(i*8))&255);
+ let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19],w=new Uint32Array(64),r=(x,n)=>(x>>>n)|(x<<(32-n));
+ for(let o=0;o<m.length;o+=64){for(let i=0;i<16;i++)w[i]=((m[o+i*4]<<24)|(m[o+i*4+1]<<16)|(m[o+i*4+2]<<8)|m[o+i*4+3])>>>0;for(let i=16;i<64;i++){let a=w[i-15],b=w[i-2],s0=r(a,7)^r(a,18)^(a>>>3),s1=r(b,17)^r(b,19)^(b>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0}
+ let [a,b,c,d,e,f,g,hh]=h;for(let i=0;i<64;i++){let S1=r(e,6)^r(e,11)^r(e,25),ch=(e&f)^(~e&g),t1=(hh+S1+ch+K[i]+w[i])>>>0,S0=r(a,2)^r(a,13)^r(a,22),maj=(a&b)^(a&c)^(b&c),t2=(S0+maj)>>>0;hh=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0}h=h.map((v,i)=>(v+[a,b,c,d,e,f,g,hh][i])>>>0)}
+ let out=new Uint8Array(32);h.forEach((v,i)=>{out[i*4]=v>>>24;out[i*4+1]=v>>>16;out[i*4+2]=v>>>8;out[i*4+3]=v});return out
+}
+function hmac(key,msg){if(key.length>64)key=sha256(key);let k=new Uint8Array(64);k.set(key);let i=k.map(x=>x^0x36),o=k.map(x=>x^0x5c);return sha256(concat(o,sha256(concat(i,msg))))}
+function pbkdf2(password,salt,iterations=120000){let p=enc.encode(password),u=hmac(p,concat(salt,new Uint8Array([0,0,0,1]))),out=u.slice();for(let i=1;i<iterations;i++){u=hmac(p,u);for(let j=0;j<32;j++)out[j]^=u[j]}return out}
+function streamXor(data,key,nonce){let out=new Uint8Array(data.length),counter=0;for(let p=0;p<data.length;p+=32){let block=hmac(key,concat(nonce,enc.encode(String(counter++))));for(let j=0;j<Math.min(32,data.length-p);j++)out[p+j]=data[p+j]^block[j]}return out}
+function equal(a,b){if(a.length!==b.length)return false;let x=0;for(let i=0;i<a.length;i++)x|=a[i]^b[i];return x===0}
+async function seal(obj,password){
+ // Derivação PBKDF2 em JavaScript puro: executada uma vez por sessão/senha.
+ if(!cachedCrypto || cachedCrypto.password!==password){
+  const salt=randomBytes(16);
+  cachedCrypto={password,salt,raw:pbkdf2(password,salt)};
+ }
+ const {salt,raw}=cachedCrypto,iv=randomBytes(12),plain=enc.encode(JSON.stringify(obj));
+ const cipher=streamXor(plain,raw.slice(0,32),iv);
+ const mac=hmac(raw.slice(32),concat(salt,iv,cipher));
+ return {v:1,mode:'JS-XOR-HMAC',salt:b64(salt),iv:b64(iv),data:b64(cipher),mac:b64(mac)};
+}
+async function openSeal(box,password){
+ const salt=unb64(box.salt),iv=unb64(box.iv),data=unb64(box.data);
+ let raw;
+ if(cachedCrypto && cachedCrypto.password===password && hex(cachedCrypto.salt)===hex(salt)) raw=cachedCrypto.raw;
+ else {raw=pbkdf2(password,salt);cachedCrypto={password,salt,raw};}
+ try{let plain;if(box.mode==='AES-GCM'){if(!crypto?.subtle)throw Error('Este cofre foi criado com AES-GCM e este navegador não oferece Web Crypto. Abra em navegador compatível.');let key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,data))}
+ else {let mac=hmac(raw.slice(32),concat(salt,iv,data));if(!equal(mac,unb64(box.mac)))throw Error('Senha incorreta ou backup danificado.');plain=streamXor(data,raw.slice(0,32),iv)}
+ return JSON.parse(dec.decode(plain))
+ }catch(e){throw Error(e.message.includes('Web Crypto')?e.message:'Senha incorreta ou cofre danificado.')}
+}
+function readStored(){try{return localStorage.getItem(STORE)}catch(e){return fallbackStore[STORE]||null}}
+function writeStored(v){try{localStorage.setItem(STORE,v)}catch(e){fallbackStore[STORE]=v;toast('Armazenamento persistente indisponível: os dados ficarão apenas nesta sessão. Exporte um backup.')}}
+function toast(s){$('saveStatus').textContent=s}
+function showModal(title,body,buttons=[{label:'Fechar'}]){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modalFoot').innerHTML='';buttons.forEach((b,i)=>{let x=document.createElement('button');x.textContent=b.label;if(b.primary)x.className='primary';if(b.danger)x.className='danger';x.onclick=()=>{if(b.close!==false)closeModal();if(b.action)b.action()};$('modalFoot').append(x)});$('overlay').classList.remove('hidden')}
+function closeModal(){$('overlay').classList.add('hidden')}
+function askText(title,label,value,callback,type='text'){
+ const field=`<label>${label}<div class="password-row"><input id="modalInput" type="${type}" value="${escapeAttr(value||'')}" autocomplete="off">${type==='password'?'<button type="button" class="eye-btn" id="modalEye">👁️</button>':''}</div></label>`;
+ showModal(title,field,[{label:'Cancelar'},{label:'Salvar',primary:true,action:()=>callback($('modalInput').value)}]);
+ if(type==='password')$('modalEye').onclick=()=>{let x=$('modalInput');x.type=x.type==='password'?'text':'password';$('modalEye').textContent=x.type==='password'?'👁️':'🙈'};
+ setTimeout(()=>$('modalInput')?.focus(),50)
+}
+function escapeAttr(s){return String(s).replace(/[&"<]/g,c=>({'&':'&amp;','"':'&quot;','<':'&lt;'}[c]))}
+function getTitle(){try{return localStorage.getItem(TITLESTORE)||'Meu diário'}catch(e){return'Meu diário'}}
+function setTitle(t){t=t.trim().slice(0,50)||'Meu diário';try{localStorage.setItem(TITLESTORE,t)}catch(e){}$('title').textContent=t;document.title=t;const apple=document.querySelector('meta[name=apple-mobile-web-app-title]');if(apple)apple.content=t}
+function dateISO(d=new Date()){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function shiftDate(iso,n){let d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return dateISO(d)}
+const SECTION_INFO={
+ general:{title:'Meu dia',description:'Registre livremente seus pensamentos e lembranças.',placeholder:'Escreva aqui suas lembranças, pensamentos e sonhos...'},
+ morning:{title:'Manhã',description:'Como começou seu dia? O que aconteceu ou chamou sua atenção?',placeholder:'Conte como foi sua manhã...'},
+ afternoon:{title:'Tarde',description:'Registre atividades, encontros, acontecimentos e sentimentos da tarde.',placeholder:'Conte como foi sua tarde...'},
+ night:{title:'Noite',description:'Feche o dia registrando como você está e o que deseja guardar na memória.',placeholder:'Conte como foi sua noite...'},
+ study:{title:'Meus estudos',description:'Anote o conteúdo das aulas, o que aprendeu, dúvidas e pontos para revisar.',placeholder:'Matéria ou aula de hoje:\nO que aprendi:\nDúvidas / pontos para revisar:'},
+ curiosities:{title:'Curiosidades do dia',description:'Guarde descobertas, fatos interessantes e coisas novas que aprendeu.',placeholder:'Que curiosidade você descobriu hoje?'}
+};
+function sectionValue(day,section){if(section==='general')return day.text||'';if(['morning','afternoon','night'].includes(section))return (day.periods||{})[section]||'';return day[section]||''}
+function updateCharCount(){const n=$('entry').value.length;$('charCount').textContent=n.toLocaleString('pt-BR')+(n===1?' caractere':' caracteres')}
+function selectSection(section){if(!SECTION_INFO[section])return;currentSection=section;document.querySelectorAll('[data-section]').forEach(b=>{let active=b.dataset.section===section;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active))});let info=SECTION_INFO[section];$('sectionTitle').textContent=info.title;$('sectionDescription').textContent=info.description;$('entry').placeholder=info.placeholder;$('moodBlock').classList.toggle('hidden',section!=='general');let day=vault?.entries?.[currentDate]||{};$('entry').value=sectionValue(day,section);updateCharCount()}
+function loadDay(){let x=vault.entries[currentDate]||{text:'',mood:''};currentMood=x.mood||'';renderMoods();selectSection(currentSection);toast('Salvo neste dispositivo')}
+function renderMoods(){$$(' .mood');document.querySelectorAll('.mood').forEach(b=>b.classList.toggle('selected',b.dataset.mood===currentMood))}
+function $$(s){return document.querySelectorAll(s)}
+async function copyForAI(){
+ const prompt='Trecho da seção '+SECTION_INFO[currentSection].title+' do meu diário. Corrija a ortografia, pontuação e melhore a fluidez mantendo meu tom pessoal, sem comentários adicionais:\n\n'+$('entry').value;
+ try{
+  if(navigator.clipboard?.writeText && window.isSecureContext){await navigator.clipboard.writeText(prompt);toast('Texto e instrução copiados para a IA');return}
+  throw new Error('Área de transferência indisponível neste contexto');
+ }catch(e){
+  const temp=document.createElement('textarea');temp.value=prompt;temp.setAttribute('readonly','');temp.style.position='fixed';temp.style.opacity='0';document.body.append(temp);temp.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch(_){}
+  temp.remove();
+  if(ok)toast('Texto e instrução copiados para a IA');
+  else showModal('Não foi possível copiar','<p>O navegador bloqueou o acesso à área de transferência. Selecione e copie o texto do diário manualmente.</p>');
+ }
+}
+async function pasteText(){
+ try{
+  if(!navigator.clipboard?.readText || !window.isSecureContext)throw new Error('Leitura automática indisponível');
+  const pasted=await navigator.clipboard.readText();
+  if(!pasted){showPasteFallback('A área de transferência está vazia.');return}
+  $('entry').value=pasted;saveDay();toast('Texto substituído; salvando em instantes');
+ }catch(e){showPasteFallback('O navegador bloqueou a leitura automática. Cole o texto corrigido no campo abaixo.')}
+}
+function showPasteFallback(message){
+ showModal('Colar texto manualmente',`<p>${message}</p><textarea id="pasteFallback" rows="8" placeholder="Toque e segure aqui para colar o texto corrigido..."></textarea>`,[
+  {label:'Cancelar'},
+  {label:'Substituir texto',primary:true,action:()=>{const value=$('pasteFallback')?.value??'';if(value){$('entry').value=value;saveDay();toast('Texto substituído; salvando em instantes')}else toast('Nenhum texto foi colado')}}
+ ]);
+ setTimeout(()=>$('pasteFallback')?.focus(),50);
+}
+function saveDay(){if(!vault)return;let day=vault.entries[currentDate]||{text:'',mood:'',periods:{},study:'',curiosities:''};day.periods=day.periods||{};if(currentSection==='general')day.text=$('entry').value;else if(['morning','afternoon','night'].includes(currentSection))day.periods[currentSection]=$('entry').value;else day[currentSection]=$('entry').value;day.mood=currentMood;vault.entries[currentDate]=day;clearTimeout(saveTimer);toast('Salvando…');saveTimer=setTimeout(async()=>{try{writeStored(JSON.stringify(await seal(vault,masterKey)));toast('Salvo com segurança')}catch(e){toast('Erro ao salvar')}} ,900)}
+async function unlock(){
+ let pass=$('master').value;if(!pass){showModal('Senha necessária','Digite sua senha mestra para continuar.');return}
+ let raw=readStored();
+ if(!raw){vault={entries:{},settings:{}};masterKey=pass;writeStored(JSON.stringify(await seal(vault,pass)));enterApp();return}
+ try{vault=await openSeal(JSON.parse(raw),pass);masterKey=pass;vault.entries=vault.entries||{};vault.settings=vault.settings||{};enterApp()}catch(e){showModal('Não foi possível abrir',`<p>${e.message}</p>`)}
+}
+function enterApp(){setTimeout(checkBackupReminder,400);$('lock').classList.add('hidden');$('diary').classList.remove('hidden');$('settings').classList.remove('hidden');$('logout').classList.remove('hidden');$('master').value='';currentDate=dateISO();$('date').value=currentDate;loadDay()}
+function lockApp(){if(vault){vault=null;masterKey=null;cachedCrypto=null;$('entry').value='';currentMood='';renderMoods()}$('diary').classList.add('hidden');$('settings').classList.add('hidden');$('logout').classList.add('hidden');$('lock').classList.remove('hidden');$('lockHeading').textContent='Seu espaço, suas memórias.';$('master').value=''}
+function forgot(){showModal('Apagar cofre?','<p>Isso apaga permanentemente o diário criptografado deste navegador. A senha e os registros não poderão ser recuperados.</p><p>Deseja continuar?</p>',[{label:'Cancelar'},{label:'Continuar',danger:true,action:()=>showModal('Confirmação final','<p>Última confirmação: apagar o cofre e todos os registros locais?</p>',[{label:'Manter meu diário'},{label:'Apagar tudo',danger:true,action:()=>{try{localStorage.removeItem(STORE)}catch(e){}delete fallbackStore[STORE];lockApp();toast('Cofre apagado')}}])}])}
+function rename(){askText('Nome do diário','Novo título',getTitle(),v=>setTitle(v))}
+function theme(){document.body.classList.toggle('dark');let t=document.body.classList.contains('dark')?'dark':'paper';try{localStorage.setItem(THEMESTORE,t)}catch(e){}document.querySelector('meta[name=theme-color]').content=t==='dark'?'#1e1e1e':'#fdfbf7'}
+function anniversary(){let [y,m,d]=currentDate.split('-');let hits=Object.keys(vault.entries).filter(k=>k!==currentDate&&k.slice(5)===m+'-'+d).sort((a,b)=>b.localeCompare(a));let html=hits.length?hits.map(k=>{let e=vault.entries[k],parts=[['Geral',e.text],['Manhã',e.periods?.morning],['Tarde',e.periods?.afternoon],['Noite',e.periods?.night],['Estudos',e.study],['Curiosidades',e.curiosities]].filter(x=>x[1]);return `<div class="entry"><strong>${k.split('-')[0]} ${e.mood||''}</strong>${parts.map(x=>`<p><b>${x[0]}:</b><br>${escapeHTML(x[1])}</p>`).join('')||'<p>(Sem texto)</p>'}</div>`}).join(''):'<p>Nenhuma lembrança encontrada para este dia em outros anos.</p>';showModal('Neste dia, em outros anos',html)}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function getReminder(){try{return JSON.parse(localStorage.getItem('comoMeuDiario.reminder')||'{"enabled":false,"days":7}')}catch(e){return{enabled:false,days:7}}}
+function saveReminder(v){try{localStorage.setItem('comoMeuDiario.reminder',JSON.stringify(v))}catch(e){}}
+function checkBackupReminder(){
+ const r=getReminder();if(!r.enabled||!vault)return;
+ let last=Number(localStorage.getItem('comoMeuDiario.lastBackup')||Date.now()),due=Date.now()-last>=r.days*86400000;
+ if(!due)return;let today=dateISO();if(localStorage.getItem('comoMeuDiario.reminderShown')===today)return;
+ localStorage.setItem('comoMeuDiario.reminderShown',today);
+ showModal('🔔 Hora de proteger suas memórias','<p>Já faz um tempo desde seu último backup. Exporte uma cópia criptografada ou envie-a por e-mail para não perder seus registros.</p>',[{label:'Lembrar depois'},{label:'Fazer backup agora',primary:true,action:()=>exportBackup()}]);
+ if('Notification'in window&&Notification.permission==='granted'){try{new Notification('Meu diário',{body:'Está na hora de fazer um backup criptografado.'})}catch(e){}}
+}
+function settings(){showModal('Configurações',`<label>Nome do diário<input id="setTitle" value="${escapeAttr(getTitle())}"></label><hr><strong>🔔 Lembrete para fazer backup</strong><label style="display:block;margin-top:8px"><input id="reminderOn" type="checkbox" style="width:auto" ${getReminder().enabled?'checked':''}> Ativar lembretes enquanto o diário estiver aberto</label><label>Repetir a cada<select id="reminderDays" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)"><option value="7" ${getReminder().days===7?'selected':''}>7 dias</option><option value="15" ${getReminder().days===15?'selected':''}>15 dias</option><option value="30" ${getReminder().days===30?'selected':''}>30 dias</option></select></label><p class="hint">O navegador verifica o lembrete quando o diário está aberto. Se o navegador estiver fechado, o aviso não é garantido. As notificações dependem da permissão do dispositivo.</p><hr><button id="changePass">🔑 Alterar senha mestra</button>`,[{label:'Fechar'},{label:'Salvar configurações',primary:true,action:async()=>{setTitle($('setTitle').value);let was=getReminder(),enabled=$('reminderOn').checked,days=Number($('reminderDays').value);saveReminder({enabled,days});if(enabled&&!was.enabled&&'Notification'in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}await persistNow();checkBackupReminder()}}]);$('changePass').onclick=()=>{closeModal();askText('Alterar senha mestra','Digite a nova senha (mínimo 8 caracteres)', '',async v=>{if(v.length<8){showModal('Senha muito curta','Use pelo menos 8 caracteres.');return}let old=masterKey,oldCache=cachedCrypto;masterKey=v;cachedCrypto=null;try{writeStored(JSON.stringify(await seal(vault,v)));showModal('Senha alterada','O cofre foi recriptografado com a nova senha.')}catch(e){masterKey=old;cachedCrypto=oldCache;showModal('Erro','Não foi possível alterar a senha.')}} ,'password')}}
+async function persistNow(){writeStored(JSON.stringify(await seal(vault,masterKey)))}
+function exportBackup(){let raw=readStored();if(!raw){showModal('Sem backup','Ainda não existe um cofre salvo.');return}let blob=new Blob([JSON.stringify({app:'Meu diário',format:1,exportedAt:new Date().toISOString(),vault:JSON.parse(raw)},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='como-meu-diario-backup-'+dateISO()+'.json';a.click();try{localStorage.setItem('comoMeuDiario.lastBackup',String(Date.now()))}catch(e){}setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Backup exportado')}
+async function emailBackup(){
+ let raw=readStored();if(!raw){showModal('Sem backup','Ainda não existe um cofre salvo.');return}
+ const payload=JSON.stringify({app:'Meu diário',format:1,exportedAt:new Date().toISOString(),vault:JSON.parse(raw)},null,2);
+ const file=new File([payload],'como-meu-diario-backup-'+dateISO()+'.json',{type:'application/json'});
+ try{
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({title:'Backup do Meu diário',text:'Backup criptografado do meu diário. Guarde este arquivo em local seguro.',files:[file]});
+   try{localStorage.setItem('comoMeuDiario.lastBackup',String(Date.now()))}catch(e){}
+   toast('Backup compartilhado');return;
+  }
+ }catch(e){if(e.name==='AbortError')return}
+ exportBackup();
+ showModal('Anexar backup ao e-mail','<p>O arquivo criptografado foi baixado. Abra seu aplicativo de e-mail, crie uma mensagem e anexe o arquivo JSON que acabou de baixar.</p><p>Por segurança, o navegador não permite anexar arquivos automaticamente a uma mensagem de e-mail comum.</p>',[{label:'Entendi',primary:true}]);
+ try{location.href='mailto:?subject='+encodeURIComponent('Backup criptografado - Meu diário')+'&body='+encodeURIComponent('Segue meu backup criptografado do Meu diário. Anexarei o arquivo JSON baixado.')}catch(e){}
+}
+function importBackup(){ $('importFile').click() }
+$('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());let box=obj.vault||obj;if(!box.salt||!box.data)throw Error('Arquivo não parece ser um backup válido.');showModal('Restaurar backup','<p>O backup substituirá o cofre atual. Digite a senha do backup para validar:</p><input id="backupPass" type="password" placeholder="Senha do backup">',[{label:'Cancelar'},{label:'Validar e restaurar',primary:true,action:async()=>{try{let v=await openSeal(box,$('backupPass').value);writeStored(JSON.stringify(box));vault=v;masterKey=$('backupPass').value;cachedCrypto=null;closeModal();enterApp();showModal('Backup restaurado','Seus registros foram restaurados.')}catch(err){showModal('Falha na restauração',escapeHTML(err.message))}}}])}catch(err){showModal('Arquivo inválido',escapeHTML(err.message))}e.target.value=''});
+document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>{let x=$(b.dataset.toggle);x.type=x.type==='password'?'text':'password';b.textContent=x.type==='password'?'👁️':'🙈'});
+$('unlock').onclick=unlock;$('master').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});$('forgot').onclick=forgot;$('rename').onclick=rename;$('theme').onclick=theme;$('settings').onclick=settings;$('logout').onclick=lockApp;
+$('date').addEventListener('change',()=>{if(!$('date').value)return;currentDate=$('date').value;loadDay()});$('prev').onclick=()=>{$('date').value=currentDate=shiftDate(currentDate,-1);loadDay()};$('next').onclick=()=>{$('date').value=currentDate=shiftDate(currentDate,1);loadDay()};$('today').onclick=()=>{$('date').value=currentDate=dateISO();loadDay()};
+document.querySelectorAll('.mood').forEach(b=>b.onclick=()=>{currentMood=currentMood===b.dataset.mood?'':b.dataset.mood;renderMoods();saveDay()});$('entry').addEventListener('input',()=>{updateCharCount();saveDay()});document.querySelectorAll('[data-section]').forEach(b=>b.addEventListener('click',()=>selectSection(b.dataset.section)));$('copyAI').onclick=copyForAI;$('pasteText').onclick=pasteText;$('anniversary').onclick=anniversary;$('export').onclick=exportBackup;$('emailBackup').onclick=emailBackup;$('import').onclick=importBackup;
+$('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))closeModal()});
+setTitle(getTitle());setInterval(checkBackupReminder,60000);
+try{const savedTheme=localStorage.getItem(THEMESTORE);if(savedTheme!=='paper')document.body.classList.add('dark')}catch(e){document.body.classList.add('dark')}
+document.querySelector('meta[name=theme-color]').content=document.body.classList.contains('dark')?'#1e1e1e':'#fdfbf7';
+// Registro do Service Worker real, necessário para instalação PWA e cache offline.
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body></html>

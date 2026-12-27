@@ -1,0 +1,11 @@
+{
+  "name": "Meu diário",
+  "short_name": "Meu diário",
+  "description": "Seu diário pessoal, organizado e protegido.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fdfbf7",
+  "theme_color": "#c77d83",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
